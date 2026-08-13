@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Aufbau Engine - Electron Configuration Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #080b13;
+            --bg-card: rgba(15, 23, 42, 0.75);
+            --border-glow: rgba(56, 189, 248, 0.25);
+            --accent-cyan: #38bdf8;
+            --accent-purple: #c084fc;
+            --accent-pink: #f472b6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(192, 132, 252, 0.08) 0%, transparent 40%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glow);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5),
+                        0 0 40px rgba(56, 189, 248, 0.1);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            background: rgba(8, 11, 19, 0.8);
+            border: 1px solid var(--border-glow);
+            border-radius: 12px;
+            padding: 0.8rem 1.2rem;
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 700;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-cyan);
+            cursor: pointer;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--accent-cyan), var(--accent-purple));
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .element-badge {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .symbol-box {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(192, 132, 252, 0.1));
+            border: 1px solid var(--accent-cyan);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .symbol-box .z-num {
+            font-size: 0.7rem;
+            color: var(--accent-cyan);
+        }
+
+        .symbol-box .sym {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .element-info h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .element-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .config-display {
+            font-size: 1.25rem;
+            line-height: 2rem;
+            color: var(--text-main);
+            word-spacing: 4px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.2rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            font-family: 'Plus Jakarta Sans', monospace;
+        }
+
+        .config-display sup {
+            color: var(--accent-cyan);
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .shells-container {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .shell-pill {
+            background: rgba(192, 132, 252, 0.1);
+            border: 1px solid rgba(192, 132, 252, 0.3);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .shell-pill span {
+            color: var(--accent-purple);
+            font-weight: 700;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 1.5rem; }
+            h1 { font-size: 1.6rem; }
+            .config-display { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Aufbau Engine</h1>
+        <p>Quantum Electron Configuration Calculator (Z = 1 to 118)</p>
+    </header>
+
+    <div class="input-section">
+        <div class="input-group">
+            <label for="atomicNum">ATOMIC NUMBER (Z):</label>
+            <input type="number" id="atomicNum" min="1" max="118" value="1">
+        </div>
+        <input type="range" id="atomicRange" min="1" max="118" value="1">
+    </div>
+
+    <div class="results-grid">
+        <!-- Element Overview Card -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Element Details</span>
+            </div>
+            <div class="element-badge">
+                <div class="symbol-box">
+                    <span class="z-num" id="outZ">1</span>
+                    <span class="sym" id="outSymbol">H</span>
+                </div>
+                <div class="element-info">
+                    <h2 id="outName">Hydrogen</h2>
+                    <p id="outBlock">Block: s-block</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full Electron Configuration Card -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Full Electron Configuration (Aufbau)</span>
+            </div>
+            <div class="config-display" id="outFullConfig">
+                1s<sup>1</sup>
+            </div>
+        </div>
+
+        <!-- Noble Gas Condensed Configuration Card -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Noble Gas Notation (Shorthand)</span>
+            </div>
+            <div class="config-display" id="outNobleConfig">
+                1s<sup>1</sup>
+            </div>
+        </div>
+
+        <!-- Shell Distribution Card -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Electrons Per Shell (K, L, M, N...)</span>
+            </div>
+            <div class="shells-container" id="outShells">
+                <!-- Shell pills inserted dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Database for Element Symbols and Names (Z = 1 to 118)
+    const elements = [
+        "", "Hydrogen", "Helium", "Lithium", "Beryllium", "Boron", "Carbon", "Nitrogen", "Oxygen", "Fluorine", "Neon",
+        "Sodium", "Magnesium", "Aluminium", "Silicon", "Phosphorus", "Sulfur", "Chlorine", "Argon", "Potassium", "Calcium",
+        "Scandium", "Titanium", "Vanadium", "Chromium", "Manganese", "Iron", "Cobalt", "Nickel", "Copper", "Zinc",
+        "Gallium", "Germanium", "Arsenic", "Selenium", "Bromine", "Krypton", "Rubidium", "Strontium", "Yttrium", "Zirconium",
+        "Niobium", "Molybdenum", "Technetium", "Ruthenium", "Rhodium", "Palladium", "Silver", "Cadmium", "Indium", "Tin",
+        "Antimony", "Tellurium", "Iodine", "Xenon", "Caesium", "Barium", "Lanthanum", "Cerium", "Praseodymium", "Neodymium",
+        "Promethium", "Samarium", "Europium", "Gadolinium", "Terbium", "Dysprosium", "Holmium", "Erbium", "Thulium", "Ytterbium",
+        "Lutetium", "Hafnium", "Tantalum", "Tungsten", "Rhenium", "Osmium", "Iridium", "Platinum", "Gold", "Mercury",
+        "Thallium", "Lead", "Bismuth", "Polonium", "Astatine", "Radon", "Francium", "Radium", "Actinium", "Thorium",
+        "Protactinium", "Uranium", "Neptunium", "Plutonium", "Americium", "Curium", "Berkelium", "Californium", "Einsteinium", "Fermium",
+        "Mendelevium", "Nobelium", "Lawrencium", "Rutherfordium", "Dubnium", "Seaborgium", "Bohrium", "Hassium", "Meitnerium", "Darmstadtium",
+        "Roentgenium", "Copernicium", "Nihonium", "Flerovium", "Moscovium", "Livermorium", "Tennessine", "Oganesson"
+    ];
+
+    const symbols = [
+        "", "H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne",
+        "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar", "K", "Ca",
+        "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn",
+        "Ga", "Ge", "As", "Se", "Br", "Kr", "Rb", "Sr", "Y", "Zr",
+        "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn",
+        "Sb", "Te", "I", "Xe", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
+        "Pm", "Sm", "Eu", "Gd", "Tb", "Dy", "Ho", "Er", "Tm", "Yb",
+        "Lu", "Hf", "Ta", "W", "Re", "Os", "Ir", "Pt", "Au", "Hg",
+        "Tl", "Pb", "Bi", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th",
+        "Pa", "U", "Np", "Pu", "Am", "Cm", "Bk", "Cf", "Es", "Fm",
+        "Md", "No", "Lr", "Rf", "Db", "Sg", "Bh", "Hs", "Mt", "Ds",
+        "Rg", "Cn", "Nh", "Fl", "Mc", "Lv", "Ts", "Og"
+    ];
+
+    // Aufbau Order Sequence: [label, capacity, principal_shell]
+    const aufbauOrder = [
+        { label: "1s", max: 2, n: 1 },
+        { label: "2s", max: 2, n: 2 },
+        { label: "2p", max: 6, n: 2 },
+        { label: "3s", max: 2, n: 3 },
+        { label: "3p", max: 6, n: 3 },
+        { label: "4s", max: 2, n: 4 },
+        { label: "3d", max: 10, n: 3 },
+        { label: "4p", max: 6, n: 4 },
+        { label: "5s", max: 2, n: 5 },
+        { label: "4d", max: 10, n: 4 },
+        { label: "5p", max: 6, n: 5 },
+        { label: "6s", max: 2, n: 6 },
+        { label: "4f", max: 14, n: 4 },
+        { label: "5d", max: 10, n: 5 },
+        { label: "6p", max: 6, n: 6 },
+        { label: "7s", max: 2, n: 7 },
+        { label: "5f", max: 14, n: 5 },
+        { label: "6d", max: 10, n: 6 },
+        { label: "7p", max: 6, n: 7 }
+    ];
+
+    // Noble Gases for Shorthand Notation
+    const nobleGases = [
+        { z: 118, symbol: "[Og]", subshellsToRemove: 19 },
+        { z: 86,  symbol: "[Rn]", subshellsToRemove: 15 },
+        { z: 54,  symbol: "[Xe]", subshellsToRemove: 11 },
+        { z: 36,  symbol: "[Kr]", subshellsToRemove: 8 },
+        { z: 18,  symbol: "[Ar]", subshellsToRemove: 5 },
+        { z: 10,  symbol: "[Ne]", subshellsToRemove: 3 },
+        { z: 2,   symbol: "[He]", subshellsToRemove: 1 }
+    ];
+
+    // DOM Elements
+    const inputNum = document.getElementById('atomicNum');
+    const inputRange = document.getElementById('atomicRange');
+    const outZ = document.getElementById('outZ');
+    const outSymbol = document.getElementById('outSymbol');
+    const outName = document.getElementById('outName');
+    const outBlock = document.getElementById('outBlock');
+    const outFullConfig = document.getElementById('outFullConfig');
+    const outNobleConfig = document.getElementById('outNobleConfig');
+    const outShells = document.getElementById('outShells');
+
+    function calculateElectronConfiguration(z) {
+        let remaining = z;
+        let filledOrbitals = [];
+        let shellCounts = {};
+
+        for (let subshell of aufbauOrder) {
+            if (remaining <= 0) break;
+
+            let count = Math.min(remaining, subshell.max);
+            filledOrbitals.push({
+                label: subshell.label,
+                count: count,
+                n: subshell.n
+            });
+
+            shellCounts[subshell.n] = (shellCounts[subshell.n] || 0) + count;
+            remaining -= count;
+        }
+
+        return { filledOrbitals, shellCounts };
+    }
+
+    function formatConfigHTML(orbitals) {
+        return orbitals.map(orb => `${orb.label}<sup>${orb.count}</sup>`).join(' ');
+    }
+
+    function getNobleGasNotation(z, orbitals) {
+        if (z <= 2) {
+            return formatConfigHTML(orbitals);
+        }
+
+        const gas = nobleGases.find(g => z > g.z);
+        if (!gas) return formatConfigHTML(orbitals);
+
+        const valenceOrbitals = orbitals.slice(gas.subshellsToRemove);
+        const valenceHTML = formatConfigHTML(valenceOrbitals);
+
+        return `${gas.symbol} ${valenceHTML}`.trim();
+    }
+
+    function updateUI(z) {
+        if (z < 1) z = 1;
+        if (z > 118) z = 118;
+
+        inputNum.value = z;
+        inputRange.value = z;
+
+        // Element Details
+        outZ.textContent = z;
+        outSymbol.textContent = symbols[z] || "??";
+        outName.textContent = elements[z] || "Unknown Element";
+
+        // Calculate Aufbau Configuration
+        const { filledOrbitals, shellCounts } = calculateElectronConfiguration(z);
+
+        // Update Block Info
+        const lastOrbital = filledOrbitals[filledOrbitals.length - 1];
+        const lastBlock = lastOrbital ? lastOrbital.label.slice(-1) : 's';
+        outBlock.textContent = `Block: ${lastBlock}-block`;
+
+        // Update Full & Noble Gas Configurations
+        outFullConfig.innerHTML = formatConfigHTML(filledOrbitals);
+        outNobleConfig.innerHTML = getNobleGasNotation(z, filledOrbitals);
+
+        // Update Shell Breakdown (K, L, M, N...)
+        const shellNames = ['K', 'L', 'M', 'N', 'O', 'P', 'Q'];
+        outShells.innerHTML = '';
+        for (let n = 1; n <= 7; n++) {
+            if (shellCounts[n]) {
+                const pill = document.createElement('div');
+                pill.className = 'shell-pill';
+                pill.innerHTML = `Shell ${shellNames[n-1]} (n=${n}): <span>${shellCounts[n]}e⁻</span>`;
+                outShells.appendChild(pill);
+            }
+        }
+    }
+
+    // Event Listeners
+    inputNum.addEventListener('input', (e) => {
+        let val = parseInt(e.target.value) || 1;
+        updateUI(val);
+    });
+
+    inputRange.addEventListener('input', (e) => {
+        updateUI(parseInt(e.target.value));
+    });
+
+    // Initialize with Hydrogen (Z=1)
+    updateUI(1);
+</script>
+
+</body>
+</html>
