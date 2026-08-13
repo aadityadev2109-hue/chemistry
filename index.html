@@ -239,6 +239,40 @@
             font-weight: 700;
         }
 
+        /* Footer Styles */
+        footer {
+            margin-top: 2.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+        }
+
+        footer p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .social-links a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: var(--accent-purple);
+            text-shadow: 0 0 10px rgba(192, 132, 252, 0.5);
+        }
+
         @media (max-width: 600px) {
             .container { padding: 1.5rem; }
             h1 { font-size: 1.6rem; }
@@ -310,6 +344,14 @@
             </div>
         </div>
     </div>
+
+    <footer>
+        <p>Designed & Developed by Aditya Kumar Kurmi</p>
+        <div class="social-links">
+            <a href="https://instagram.com/aaditya.i8" target="_blank">Instagram</a>
+            <a href="https://t.me/Aditya kurmi" target="_blank">Telegram</a>
+        </div>
+    </footer>
 </div>
 
 <script>
@@ -479,20 +521,7 @@
     // Initialize with Hydrogen (Z=1)
     updateUI(1);
 </script>
-<footer>
-            <p>Designed & Developed by Aditya Kumar Kurmi</p>
-            <div class="social-links">
-                <!-- इंस्टाग्राम का यूजरनेम 'YOUR_INSTAGRAM_USERNAME' की जगह डालें -->
-                <a href="https://instagram.com/aaditya.i8" target="_blank">Instagram</a>
-                
-                <!-- टेलीग्राम का यूजरनेम 'YOUR_TELEGRAM_USERNAME' की जगह डालें -->
-                <a href="https://t.me/Aditya kurmi" target="_blank">Telegram</a>
-            </div>
-        </footer>
-    </div>
 
 </body>
 </html>
 
-</body>
-</html>
